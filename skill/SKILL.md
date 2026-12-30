@@ -106,9 +106,9 @@ Steps:
 2. If exists, show current config and ask what to change
 3. If new, walk through:
    - **Risk profile** — low / medium / high (sets sensible defaults)
-     - low: threshold 0.80, rolling window 15, modified weight 0.7, autonomy threshold 0.85
-     - medium: threshold 0.90, rolling window 20, modified weight 0.5, autonomy threshold 0.92
-     - high: threshold 0.95, rolling window 30, modified weight 0.3, autonomy threshold 0.97
+     - low: threshold 0.70, rolling window 15, modified weight 0.7, autonomy threshold 0.85
+     - medium: threshold 0.75, rolling window 20, modified weight 0.5, autonomy threshold 0.92
+     - high: threshold 0.80, rolling window 30, modified weight 0.3, autonomy threshold 0.97
    - **Outcome weights** — show defaults, allow overrides
    - **Export settings** — min_events_since_last (default 30), snooze_days (default 7)
    - **Collective trust** — min_contributors (default 3), min_total_events (default 100)
@@ -125,7 +125,7 @@ Steps:
   "suggest": false,
   "risk_profile": "medium",
   "individual_trust_rules": {
-    "threshold": 0.90,
+    "threshold": 0.75,
     "rolling_window": 20,
     "outcome_weights": {
       "accepted": 1.0,
