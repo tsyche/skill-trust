@@ -227,8 +227,8 @@ score = wilson_lower(mean, n)
 ### Collective scoring (for marketplace aggregation)
 
 - Each contributor's events are scored independently → one score per person
-- Contributors' scores are averaged with equal weight regardless of event volume
-- Weighted by rejection rate (skepticism calibration): `contributor_influence = base_weight * (1 + rejection_rate)`. A skeptic's acceptance is a stronger trust signal.
+- Everyone starts with the same base weight, whatever their event volume
+- Rejection rate then scales it (skepticism calibration): `contributor_influence = base_weight * (1 + rejection_rate)`. A skeptic's acceptance is a stronger trust signal.
 - Version regression detection: if a skill version drops collective score > 10 points, flag in the collective report
 
 ---
@@ -307,4 +307,4 @@ Skill authors wiring up trust tracking for a new skill: load [`references/integr
 - **Exclude cancelled/timeout from scoring by default** — they're ambiguous. Include only if explicitly configured with non-null weights.
 - **Version tracking matters** — always log the skill version so you can detect regressions.
 - **Export is always opt-in** — prompt, don't push. Never export without user review and approval.
-- **One vote per contributor** — in collective scoring, volume doesn't buy influence. A user with 200 events gets the same weight as one with 20.
+- **Volume doesn't buy influence** — in collective scoring, a user with 200 events starts with the same base weight as one with 20. Only rejection rate scales it.

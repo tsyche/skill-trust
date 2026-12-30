@@ -35,11 +35,7 @@ A skill without trust tracking can point to that file from its `SKILL.md` instea
 ## 1. Event logging (after each user prompt interaction)
 
 ```
-After each user prompt where the user accepts, modifies, or rejects a suggestion, append one line to `~/.claude/skill-trust/events.jsonl`:
-
-{"ts": "{ISO-8601-now}", "skill": "{this-skill-name}", "version": "{version from trust-manifest.json}", "outcome": "{accepted|modified|rejected|cancelled}", "context": {relevant metadata}}
-
-Log with the bundled helper, never hand-built JSON (it parses the manifest for `version`, validates the line, and is a no-op when the framework is absent):
+After each user prompt where the user accepts, modifies, or rejects a suggestion, log one event to `~/.claude/skill-trust/events.jsonl` with the bundled helper, never hand-built JSON (it parses the manifest for `version`, validates the line, and is a no-op when the framework is absent):
 
   ~/.claude/skills/skill-trust/scripts/trust-log.py SKILL opened            # prints a new run_id
   ~/.claude/skills/skill-trust/scripts/trust-log.py SKILL OUTCOME RUN_ID ['{"repo":"x"}']   # terminal event; optional context JSON
@@ -50,12 +46,14 @@ Determine outcome by:
 - User said no, skipped, or chose differently → "rejected"
 - User cancelled/exited the skill before completion → "cancelled"
 
-Create `events.jsonl` if it's missing *inside the already-present* `~/.claude/skill-trust/` directory — but never create the directory itself (per the install gate). Always append, never overwrite.
+The helper creates `events.jsonl` if it's missing *inside the already-present* `~/.claude/skill-trust/` directory and always appends. Never create the directory itself (per the install gate).
 ```
 
 ## 1b. Explicit-question pattern (when the skill asks the user)
 
 If your skill needs to actively ask the user how the result looked (e.g., audit/review skills where the outcome isn't inferred from a yes/no/edit choice), use the **`AskUserQuestion` tool** so the user can arrow-select or press the number directly. (This supersedes the older plain-text numbered-list format.)
+
+**Order matters: the user must read the result before rating it.** Never call `AskUserQuestion` in the same turn that produces the report or summary. The dialog can render before the message does, so the user is asked to rate something they have not seen. Finish the whole run, send the full summary as the last message of the turn, and end it with one line: "Rate this audit: Accurate / Mostly accurate / Off-base (reply with one)". Log the outcome from the user's reply (Accurate → accepted, Mostly accurate → modified, Off-base → rejected). If their next message is about something else, log `cancelled`. Use the `AskUserQuestion` template below only for a question asked at the start of a later turn, after the summary has been delivered.
 
 Standard template — call `AskUserQuestion` with:
 
