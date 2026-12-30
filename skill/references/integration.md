@@ -26,6 +26,12 @@ The directory's absence *is* the "not installed" signal — so never create it a
 
 At skill entry, right after the install gate, run `trust-log.py SKILL opened` (helper below) and keep the printed `run_id`. Pass the same `run_id` to the terminal event. `opened` is unscored; a run with no terminal event after 24h is counted as abandoned by the scorer.
 
+## 0c. Post-run suggestion (optional)
+
+Set `"suggest": true` in the skill's `trust-manifest.json`. Suggestions run only where `<root>/plans/ledger/skill-ideas.md` exists; create it to opt a machine in. The `opened` call then prints a reminder to stderr. The bar and the record file are in [post-run-suggestion.md](post-run-suggestion.md). Leave the flag out for short, routine skills.
+
+A skill without trust tracking can point to that file from its `SKILL.md` instead.
+
 ## 1. Event logging (after each user prompt interaction)
 
 ```

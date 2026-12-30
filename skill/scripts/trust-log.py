@@ -24,6 +24,14 @@ try:
 except (OSError, ValueError) as err:
     print(f"trust-log: no usable manifest for {skill} ({err}); event not logged", file=sys.stderr)
     sys.exit(0)
+ledger = f"{root}/plans/ledger/skill-ideas.md"
+if outcome == "opened" and manifest.get("suggest") is True and os.path.exists(ledger):
+    print(
+        "trust-log: after delivering this run's result, if the run showed a specific, "
+        "recurring problem with this skill, follow references/post-run-suggestion.md "
+        "in the skill-trust folder ('Skill idea: ...'). Otherwise say nothing.",
+        file=sys.stderr,
+    )
 event = {
     "ts": datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
     "skill": skill,

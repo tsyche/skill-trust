@@ -74,3 +74,23 @@ def test_skill_trust_home_override_absent_is_noop(tmp_path):
     setup(tmp_path)
     r = run(tmp_path, "demo", "opened", extra_env={"SKILL_TRUST_HOME": str(tmp_path / "elsewhere")})
     assert r.returncode == 0 and r.stdout == ""
+
+
+def test_suggest_flag_adds_reminder_on_opened_only(tmp_path):
+    setup(tmp_path)
+    manifest = tmp_path / ".claude" / "skills" / "demo" / "trust-manifest.json"
+    manifest.write_text(json.dumps({"version": "1.0.0", "suggest": True}))
+    assert run(tmp_path, "demo", "opened").stderr == ""  # no ledger, no reminder
+    ledger = tmp_path / ".claude" / "plans" / "ledger" / "skill-ideas.md"
+    ledger.parent.mkdir(parents=True)
+    ledger.write_text("")
+    opened = run(tmp_path, "demo", "opened")
+    assert opened.stdout.strip().isdigit()
+    assert "Skill idea:" in opened.stderr
+    done = run(tmp_path, "demo", "accepted", opened.stdout.strip())
+    assert done.stderr == ""
+
+
+def test_no_reminder_without_suggest_flag(tmp_path):
+    setup(tmp_path)
+    assert run(tmp_path, "demo", "opened").stderr == ""
