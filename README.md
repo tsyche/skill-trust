@@ -30,7 +30,7 @@ demo-skill: NOT YET
 | Reports `UNREACHABLE` when a gate can't be cleared | 20/20 perfect only reaches 83.9%, so a 0.90 gate at window 20 never passes |
 | Reconciles `opened` events into an **abandonment rate** | Tracks failures a log written only at run end can't see |
 | Collapses `v1` / `1.0` / `1.0.0` into one version | Otherwise per-version regression checks split one version in two |
-| Excludes `cancelled` / `timeout` from the score | Ambiguous outcomes; reported separately, never silently counted |
+| Excludes `cancelled` / `timeout` from the score | Ambiguous outcomes; left out of the score, never silently counted |
 | Skips and counts malformed lines | One corrupt line shouldn't take down the report |
 
 Statuses: `READY`, `NOT YET`, `NEW` (fewer events than the window), `UNREACHABLE`.
@@ -74,18 +74,24 @@ Outcomes: `opened` (run start, unscored), `accepted`, `modified`, `rejected`,
 
 - `src/skill_trust/scorer.py`: the scorer and CLI
 - `tests/`: pytest suite
-- `skill/`: the skill definition (`SKILL.md`, event-logging integration guide, and `scripts/trust-log.py`, the helper skills call to log events)
+- `skill/`: the skill definition ([`SKILL.md`](skill/SKILL.md), the [integration guide](skill/references/integration.md), and `scripts/trust-log.py`, the helper skills call to log events)
 - `examples/`: synthetic manifest and events (not real usage data)
 
 The default root is Claude Code's (`~/.claude`); set `SKILL_TRUST_HOME` on
 hosts with a different root — the layout is the same everywhere:
 `<root>/skills/` plus `<root>/skill-trust/`.
 
+## Post-run suggestions
+
+A skill can ask for at most one improvement idea after a run. It is opt-in per
+skill and per machine; see [the rules](skill/references/post-run-suggestion.md)
+and the [setup](skill/references/integration.md#0c-post-run-suggestion-optional).
+
 ## Known limits
 
 - `skill/SKILL.md` dashboard/report/recalc call the scorer CLI, but export and
-  the configure wizard are still prose. No integrated skill emits `opened` events
-  yet, so abandonment shows `n/a` until they do.
+  the configure wizard are still prose. Abandonment counts only runs that logged
+  `opened`, and shows `n/a` when there are none.
 - Nothing yet validates that scores predict downstream quality. That meta-eval is
   the open problem.
 - Event logging depends on the calling skill remembering to do it.

@@ -122,6 +122,7 @@ Steps:
 {
   "skill": "pr-comments-resolve",
   "version": "v1",
+  "suggest": false,
   "risk_profile": "medium",
   "individual_trust_rules": {
     "threshold": 0.90,
@@ -150,6 +151,8 @@ Steps:
   "notes": "..."
 }
 ```
+
+`suggest` is optional. See [post-run suggestions](references/integration.md#0c-post-run-suggestion-optional).
 
 ---
 
@@ -245,7 +248,8 @@ One JSON object per line in `~/.claude/skill-trust/events.jsonl`:
 | ts | yes | ISO 8601 timestamp |
 | skill | yes | Skill name (matches manifest filename's parent dir) |
 | version | yes | Skill version at time of event (from manifest) |
-| outcome | yes | One of: `accepted`, `modified`, `rejected`, `cancelled`, `timeout` |
+| outcome | yes | One of: `opened`, `accepted`, `modified`, `rejected`, `cancelled`, `timeout` |
+| run_id | no | Ties an `opened` event to its terminal event, for abandonment tracking |
 | outcome_detail | no | Optional finer granularity (e.g., `modified-wording` vs `modified-intent`) — ignored by base scoring, surfaced in detailed reports |
 | context | no | Freeform object with useful metadata (PR number, repo, source type, file path, etc.) |
 
@@ -253,6 +257,7 @@ One JSON object per line in `~/.claude/skill-trust/events.jsonl`:
 
 | Outcome | When to log |
 |---------|-------------|
+| `opened` | Run started; never scored |
 | `accepted` | User accepted the suggestion as-is, no edits |
 | `modified` | User edited the suggestion before accepting (partial agreement) |
 | `rejected` | User explicitly said no / chose a different action |
