@@ -6,6 +6,7 @@ Compact index of completed roadmap work followed by the original entries. Active
 
 ## Shipped index
 
+- [x] 2026-12-31 — Add AGENTS.md and CLAUDE.md
 - [x] 2026-12-31 — Make the scorer work outside this checkout
 - [x] 2026-12-31 — Check the installed skill against the repo
 - [x] 2026-12-31 — Handle a missing event log
@@ -13,6 +14,15 @@ Compact index of completed roadmap work followed by the original entries. Active
 - [x] 2026-12-30 — Make the wizard presets reachable
 
 ## Archived entries
+
+### 2026-12-31 — Add AGENTS.md and CLAUDE.md
+
+The two files are identical, and [test_agent_docs.py](../../tests/test_agent_docs.py) fails if they differ.
+
+Original entry:
+
+- The repo has no agent instructions. They should cover the test commands and the installed-versus-repo split.
+- ~0.5 hour
 
 ### 2026-12-31 — Make the scorer work outside this checkout
 
