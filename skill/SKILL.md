@@ -18,7 +18,8 @@ Empirical trust scoring for interactive skills. Tracks user outcomes (accept/mod
 - `/skill-trust configure <skill-name>` — run guided setup wizard for a skill's manifest
 - `/skill-trust report <skill-name>` — detailed report for one skill
 - `/skill-trust recalc <skill-name> --weights modified=0.7` — preview impact of config changes without applying
-- `/skill-trust export <skill-name>` — generate summary blob for marketplace contribution
+
+Export and collective scoring are parked. If asked for either, say so and stop.
 
 ---
 
@@ -34,9 +35,8 @@ Commands:
   /skill-trust help         This help text
   /skill-trust --help       This help text
   /skill-trust configure X  Guided setup wizard (create or edit a skill's manifest)
-  /skill-trust report X     Detailed report: scores, trends, version history, export readiness
+  /skill-trust report X     Detailed report: scores, trends, version history
   /skill-trust recalc X     What-if: preview impact of weight/threshold changes
-  /skill-trust export X     Generate summary blob for shared marketplace contribution
 
 Configured skills:
   {list skill names from all trust-manifest.json files found}
@@ -59,6 +59,8 @@ python3 "${SKILL_TRUST_SCORER:-$HOME/.claude/skills/skill-trust/scripts/scorer.p
 ```
 
 Prints status (`READY` / `NOT YET` / `NEW` / `UNREACHABLE`), Wilson lower bound (all-time and rolling), abandonment rate, and per-version scores. Override the location with `SKILL_TRUST_SCORER`.
+
+To preview changed rules, add any of `--threshold 0.8`, `--window 30` or `--weights modified=0.7,timeout=null`. It prints the current report, the proposed one and the status change, and writes nothing.
 
 ## File locations
 
@@ -106,14 +108,12 @@ Steps:
 2. If exists, show current config and ask what to change
 3. If new, walk through:
    - **Risk profile** — low / medium / high (sets sensible defaults)
-     - low: threshold 0.70, rolling window 15, modified weight 0.7, autonomy threshold 0.85
-     - medium: threshold 0.75, rolling window 20, modified weight 0.5, autonomy threshold 0.92
-     - high: threshold 0.80, rolling window 30, modified weight 0.3, autonomy threshold 0.97
+     - low: threshold 0.70, rolling window 15, modified weight 0.7
+     - medium: threshold 0.75, rolling window 20, modified weight 0.5
+     - high: threshold 0.80, rolling window 30, modified weight 0.3
    - **Outcome weights** — show defaults, allow overrides
-   - **Export settings** — min_events_since_last (default 30), snooze_days (default 7)
-   - **Collective trust** — min_contributors (default 3), min_total_events (default 100)
    - **Notes** — freeform context about why these weights make sense
-4. If existing events exist for this skill, show what the score would be under new config vs. old config
+4. Show the impact. For an existing manifest, run the scorer CLI with the preview options for the changed values. For a new one, write the draft to a temp file and score that.
 5. Confirm and write the manifest
 
 ### Manifest schema
@@ -135,22 +135,11 @@ Steps:
       "timeout": null
     }
   },
-  "export": {
-    "min_events_since_last": 30,
-    "min_stability": 0.05,
-    "snooze_days": 7,
-    "last_prompted": null,
-    "last_exported": null
-  },
-  "collective_trust_rules": {
-    "autonomy_threshold": 0.92,
-    "min_contributors": 3,
-    "min_total_events": 100,
-    "contributor_weight": "rejection_rate"
-  },
   "notes": "..."
 }
 ```
+
+Older manifests may also have `export` and `collective_trust_rules`. Nothing reads them; leave them in place.
 
 `suggest` is optional. See [post-run suggestions](references/integration.md#0c-post-run-suggestion-optional).
 
@@ -166,7 +155,6 @@ Steps:
 3. Add what the CLI doesn't cover by reading events.jsonl (filtered to this skill):
    - Outcome distribution (X% accepted, Y% modified, Z% rejected, W% cancelled)
    - Trend: last 5 invocations' outcomes
-   - Export readiness: events since last export, stability metric
 4. Display report
 
 ---
@@ -177,36 +165,10 @@ Preview impact of weight/threshold changes without modifying the manifest.
 
 Steps:
 1. Read current manifest
-2. Apply overrides from args (e.g., `--weights modified=0.7 --threshold 0.85`)
-3. Recompute by running the scorer CLI against a temp copy of the manifest with the overrides applied
-4. Show side-by-side: current config score vs. proposed config score
-5. If proposed score crosses the threshold: warn explicitly — "This change would qualify the skill for autonomous execution recommendation. Apply? [y/n]"
-6. If confirmed, update the manifest (bump `updated` date in notes)
-
----
-
-## Mode: Export
-
-Generate a summary blob for contributing to a shared marketplace repo.
-
-Steps:
-1. Read manifest and events for the skill
-2. Compute summary:
-   ```json
-   {
-     "skill": "pr-comments-resolve",
-     "contributor": "{git user.name or prompt}",
-     "period": "{first_event_date}/{last_event_date}",
-     "n": 34,
-     "score": 0.87,
-     "rejection_rate": 0.12,
-     "version_scores": {"v1": 0.82, "v2": 0.91},
-     "exported_at": "2026-05-13T10:00:00Z"
-   }
-   ```
-3. Show the summary to the user for review
-4. If approved, write to a local file (future: open PR to marketplace repo)
-5. Update manifest: set `last_exported` to now
+2. Run the scorer CLI with the overrides as preview options (e.g., `--weights modified=0.7 --threshold 0.8`)
+3. Show its output verbatim
+4. If the status changes to `READY`, warn explicitly: "This change alone would make the skill READY."
+5. Ask whether to apply it. If confirmed, update the manifest (bump `updated` date in notes)
 
 ---
 
@@ -223,13 +185,6 @@ score = wilson_lower(mean, n)
 - Events with `null`-weighted outcomes are excluded entirely (don't count in denominator)
 - Rolling score uses the last `rolling_window` non-null events
 - All-time uses every non-null event ever logged
-
-### Collective scoring (for marketplace aggregation)
-
-- Each contributor's events are scored independently → one score per person
-- Everyone starts with the same base weight, whatever their event volume
-- Rejection rate then scales it (skepticism calibration): `contributor_influence = base_weight * (1 + rejection_rate)`. A skeptic's acceptance is a stronger trust signal.
-- Version regression detection: if a skill version drops collective score > 10 points, flag in the collective report
 
 ---
 
@@ -272,29 +227,9 @@ This applies **only** to agent-suggested runs. A zero-findings run the *user* ex
 
 ---
 
-## Export prompting (built into integrated skills)
-
-After the end-of-run trust summary, check whether to prompt for export:
-
-1. Count events since `last_exported` (or all events if never exported)
-2. If count >= `min_events_since_last`:
-   - Check score stability: variance of last `rolling_window` scores < `min_stability`
-   - Check snooze: if `last_prompted` is set and within `snooze_days`, skip
-3. If all conditions met, show:
-   ```
-   You have {N} new trust events for {skill} since your last export.
-   This period: {score}% | Previous export: {prev_score}%
-   Export summary to shared marketplace? (yes / not now / snooze)
-   ```
-   - `yes` → run export flow
-   - `not now` → do nothing, don't update last_prompted
-   - `snooze` → set last_prompted to now (won't ask again for snooze_days)
-
----
-
 ## Integration instructions for other skills
 
-Skill authors wiring up trust tracking for a new skill: load [`references/integration.md`](references/integration.md) for the install gate, event-logging one-liner, the explicit-question pattern, and the end-of-run summary template. Not needed for `/skill-trust`'s own Dashboard/Report/Recalc/Export/Configure modes above.
+Skill authors wiring up trust tracking for a new skill: load [`references/integration.md`](references/integration.md) for the install gate, event-logging one-liner, the explicit-question pattern, and the end-of-run summary template. Not needed for `/skill-trust`'s own Dashboard/Report/Recalc/Configure modes above.
 
 ---
 
@@ -303,8 +238,6 @@ Skill authors wiring up trust tracking for a new skill: load [`references/integr
 - **Never modify events.jsonl entries** — append only. If an event was logged incorrectly, append a correction event with context explaining the override.
 - **Manifest changes don't rewrite history** — they only change how data is scored/interpreted.
 - **The wizard must show impact before applying** — never silently change a threshold.
-- **Autonomy is never automatic** — `meets_autonomy_criteria` is a recommendation flag, not an action trigger. Humans collectively decide.
+- **Autonomy is never automatic** — `READY` is a recommendation, not an action trigger. A human decides.
 - **Exclude cancelled/timeout from scoring by default** — they're ambiguous. Include only if explicitly configured with non-null weights.
 - **Version tracking matters** — always log the skill version so you can detect regressions.
-- **Export is always opt-in** — prompt, don't push. Never export without user review and approval.
-- **Volume doesn't buy influence** — in collective scoring, a user with 200 events starts with the same base weight as one with 20. Only rejection rate scales it.

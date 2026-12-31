@@ -156,17 +156,71 @@ def format_report(r: Report) -> str:
     )
 
 
+def fraction(text: str) -> float:
+    value = float(text)
+    if not 0 <= value <= 1:  # also rejects nan
+        raise argparse.ArgumentTypeError(f"{text} is not between 0 and 1")
+    return value
+
+
+def window_size(text: str) -> int:
+    value = int(text)
+    if value < 1:
+        raise argparse.ArgumentTypeError(f"{text} is not at least 1")
+    return value
+
+
+def outcome_weights(text: str) -> dict[str, float | None]:
+    """Parse 'modified=0.7,timeout=null'; null leaves that outcome out of the score."""
+    weights = {}
+    for pair in text.split(","):
+        name, _, value = pair.strip().partition("=")
+        if name not in TERMINAL:
+            raise argparse.ArgumentTypeError(f"unknown outcome {name!r}")
+        weights[name] = None if value == "null" else fraction(value)
+    return weights
+
+
+def with_overrides(
+    manifest: dict,
+    threshold: float | None = None,
+    window: int | None = None,
+    weights: dict[str, float | None] | None = None,
+) -> dict:
+    """Return a copy of the manifest with the given rules replaced."""
+    rules = dict(manifest["individual_trust_rules"])
+    if threshold is not None:
+        rules["threshold"] = threshold
+    if window is not None:
+        rules["rolling_window"] = window
+    rules["outcome_weights"] = {**rules["outcome_weights"], **(weights or {})}
+    return {**manifest, "individual_trust_rules": rules}
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="skill-trust", description=__doc__.splitlines()[0])
     ap.add_argument("manifest", type=Path, help="trust-manifest.json")
     ap.add_argument("events", type=Path, help="events.jsonl")
+    what_if = ap.add_argument_group("preview", "compare changed rules with the manifest; no writes")
+    what_if.add_argument("--threshold", type=fraction, help="0 to 1")
+    what_if.add_argument("--window", type=window_size, help="rolling window, in events")
+    what_if.add_argument("--weights", type=outcome_weights, help="e.g. modified=0.7,timeout=null")
     args = ap.parse_args(argv)
     try:
         events, bad = load_events(args.events)
     except FileNotFoundError:  # normal right after setup: nothing has been logged yet
         print(f"no event log at {args.events}; scoring as empty", file=sys.stderr)
         events, bad = [], 0
-    print(format_report(score(events, json.loads(args.manifest.read_text()), malformed=bad)))
+    manifest = json.loads(args.manifest.read_text())
+    now = datetime.now(UTC)
+    current = score(events, manifest, now, bad)
+    if args.threshold is None and args.window is None and args.weights is None:
+        print(format_report(current))
+        return 0
+    changed = with_overrides(manifest, args.threshold, args.window, args.weights)
+    proposed = score(events, changed, now, bad)
+    print(f"current:\n{format_report(current)}\n\nproposed:\n{format_report(proposed)}\n")
+    print(f"status: {current.status} -> {proposed.status}")
     return 0
 
 

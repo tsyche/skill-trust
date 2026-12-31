@@ -22,6 +22,9 @@ demo-skill: NOT YET
   by version: 1.0.0: 86% (n=14)
 ```
 
+Add `--threshold`, `--window` or `--weights modified=0.7,timeout=null` to preview
+changed rules. It prints the current and proposed reports and writes nothing.
+
 ## What the scorer does
 
 | Behavior | Why |
@@ -90,8 +93,9 @@ and the [setup](skill/references/integration.md#0c-post-run-suggestion-optional)
 
 ## Known limits
 
-- `skill/SKILL.md` dashboard/report/recalc call the scorer CLI, but export and
-  the configure wizard are still prose. Abandonment counts only runs that logged
+- The configure wizard's questions are still prose that a model follows; every
+  score and preview comes from the scorer CLI. Export and collective scoring are
+  [parked](docs/plans/export-and-collective-scoring.md). Abandonment counts only runs that logged
   `opened`, and shows `n/a` when there are none.
 - Nothing yet validates that scores predict downstream quality. That meta-eval is
   the open problem.

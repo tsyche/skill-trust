@@ -1,6 +1,6 @@
 # Integration instructions for other skills
 
-> Loaded on demand by `SKILL.md` for skill authors wiring up trust tracking — not needed for Dashboard/Report/Recalc/Export/Configure invocations of `/skill-trust` itself.
+> Loaded on demand by `SKILL.md` for skill authors wiring up trust tracking — not needed for Dashboard/Report/Recalc/Configure invocations of `/skill-trust` itself.
 >
 > Paths below assume Claude Code's default root (`~/.claude`). On another
 > skill-hosting agent, set `SKILL_TRUST_HOME` to that agent's root (e.g.
@@ -90,6 +90,4 @@ The scorer sets the status:
 - NOT YET: enough events, but the rolling lower bound is below the threshold.
 - NEW: fewer scored events than `rolling_window`.
 - UNREACHABLE: even a perfect window can't meet the threshold. Suggest `/skill-trust configure {this-skill}`.
-
-Then check export prompt conditions (see "Export prompting" section in SKILL.md).
 ```

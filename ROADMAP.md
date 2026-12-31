@@ -6,19 +6,17 @@ Active work for skill-trust, highest value first. Effort figures are rough estim
 
 ## Recommended next
 
-1. Item 1: export and the configure wizard are still prose.
-2. Item 2: nothing validates that scores predict quality; it needs a decision first.
-
-## Backlog
-
-1. **Move export and the configure wizard from prose into code**
-   - Both are still instructions that a model interprets. Export includes the stability and snooze checks.
-   - Collective scoring is also only described; nothing implements it.
-   - ~4-8 hours
+Item 1 is the only open item, and it needs a decision first.
 
 ## Research
 
-2. **Test whether scores predict downstream quality**
+1. **Test whether scores predict downstream quality**
    - Nothing validates this yet. The [README](README.md#known-limits) calls it the open problem.
    - ~Unknown; needs a study design first
    - 🧑 needs-human: decide what counts as downstream quality
+
+## Parked
+
+- **Export and collective scoring**
+  - No marketplace exists, and no skill ever exported. The [parked plan](docs/plans/export-and-collective-scoring.md) keeps the original rules.
+  - Restart when a second person uses the framework.

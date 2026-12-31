@@ -143,3 +143,70 @@ def test_cli_without_an_event_log_reports_new(tmp_path, capsys):
     assert "n=0 " in out
     assert str(missing) in err  # a mistyped path must not pass for a new skill
     assert not missing.exists()
+
+
+@pytest.fixture
+def preview(tmp_path, capsys):
+    """Run the CLI on 20 accepted and 5 modified events; return (exit code, stdout, stderr)."""
+    path, log = tmp_path / "trust-manifest.json", tmp_path / "events.jsonl"
+    path.write_text(json.dumps(manifest(window=20, threshold=0.75)))
+    events = [ev(d, "modified" if d <= 5 else "accepted") for d in range(1, 26)]
+    log.write_text("\n".join(json.dumps(e) for e in events))
+    before = path.read_text(), log.read_text()
+
+    def run(*options):
+        try:
+            code = main([str(path), str(log), *options])
+        except SystemExit as stop:
+            code = stop.code
+        assert (path.read_text(), log.read_text()) == before  # a preview never writes
+        return code, *capsys.readouterr()
+
+    return run
+
+
+def test_no_options_prints_one_report(preview):
+    code, out, _ = preview()
+    assert code == 0
+    assert out.startswith("s: READY") and "proposed" not in out
+
+
+@pytest.mark.parametrize(
+    "options,change",
+    [
+        (["--threshold", "0.84"], "READY -> UNREACHABLE"),
+        (["--window", "26"], "READY -> NEW"),
+        (["--window", "25"], "READY -> NOT YET"),
+        (["--window", "25", "--weights", "modified=1"], "READY -> READY"),
+    ],
+)
+def test_preview_shows_the_status_change(preview, options, change):
+    code, out, _ = preview(*options)
+    assert code == 0
+    assert "current:" in out and "proposed:" in out
+    assert out.rstrip().endswith(f"status: {change}")
+
+
+def test_preview_weights_accept_several_values_and_null(preview):
+    _, out, _ = preview("--weights", "modified=null,rejected=0.1")
+    current, proposed = out.split("proposed:")
+    assert "n=25 " in current
+    assert "n=20 " in proposed
+
+
+@pytest.mark.parametrize(
+    "options",
+    [
+        ["--threshold", "75"],
+        ["--threshold", "nan"],
+        ["--window", "0"],
+        ["--weights", "acepted=1"],
+        ["--weights", "opened=1"],
+        ["--weights", "modified=1.5"],
+        ["--weights", "modified"],
+    ],
+)
+def test_preview_rejects_impossible_settings(preview, options):
+    code, out, err = preview(*options)
+    assert (code, out) == (2, "")
+    assert options[0] in err

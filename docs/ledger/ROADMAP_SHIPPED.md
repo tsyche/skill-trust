@@ -6,6 +6,7 @@ Compact index of completed roadmap work followed by the original entries. Active
 
 ## Shipped index
 
+- [x] 2026-12-31 — Preview rule changes in the scorer; park export and collective scoring
 - [x] 2026-12-31 — Add AGENTS.md and CLAUDE.md
 - [x] 2026-12-31 — Make the scorer work outside this checkout
 - [x] 2026-12-31 — Check the installed skill against the repo
@@ -14,6 +15,16 @@ Compact index of completed roadmap work followed by the original entries. Active
 - [x] 2026-12-30 — Make the wizard presets reachable
 
 ## Archived entries
+
+### 2026-12-31 — Preview rule changes in the scorer; park export and collective scoring
+
+The roadmap item was "Move export and the configure wizard from prose into code". Only the wizard's impact preview was built, as `--threshold`, `--window` and `--weights` on the scorer; `recalc` uses it too. The wizard's questions stay prose. Export and collective scoring were [parked](../plans/export-and-collective-scoring.md) because nothing used them.
+
+Original entry:
+
+- Both are still instructions that a model interprets. Export includes the stability and snooze checks.
+- Collective scoring is also only described; nothing implements it.
+- ~4-8 hours
 
 ### 2026-12-31 — Add AGENTS.md and CLAUDE.md
 
