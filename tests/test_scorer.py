@@ -133,3 +133,13 @@ def test_cli_on_example_data(capsys):
     assert "demo-skill: NOT YET" in out
     assert "wilson-lower=60.1%" in out
     assert "demo-skill" in out and "abandoned runs: 22% (4/18)" in out
+
+
+def test_cli_without_an_event_log_reports_new(tmp_path, capsys):
+    missing = tmp_path / "events.jsonl"
+    assert main([str(EXAMPLES / "trust-manifest.json"), str(missing)]) == 0
+    out, err = capsys.readouterr()
+    assert "demo-skill: NEW" in out
+    assert "n=0 " in out
+    assert str(missing) in err  # a mistyped path must not pass for a new skill
+    assert not missing.exists()

@@ -161,7 +161,11 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("manifest", type=Path, help="trust-manifest.json")
     ap.add_argument("events", type=Path, help="events.jsonl")
     args = ap.parse_args(argv)
-    events, bad = load_events(args.events)
+    try:
+        events, bad = load_events(args.events)
+    except FileNotFoundError:  # normal right after setup: nothing has been logged yet
+        print(f"no event log at {args.events}; scoring as empty", file=sys.stderr)
+        events, bad = [], 0
     print(format_report(score(events, json.loads(args.manifest.read_text()), malformed=bad)))
     return 0
 

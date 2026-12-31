@@ -6,10 +6,21 @@ Compact index of completed roadmap work followed by the original entries. Active
 
 ## Shipped index
 
+- [x] 2026-12-31 — Handle a missing event log
 - [x] 2026-12-30 — Use the scorer for the end-of-run summary
 - [x] 2026-12-30 — Make the wizard presets reachable
 
 ## Archived entries
+
+### 2026-12-31 — Handle a missing event log
+
+The CLI also names the missing path on stderr, so a mistyped path does not pass for a new skill. [test_scorer.py](../../tests/test_scorer.py) covers it.
+
+Original entry:
+
+- The scorer exits with `FileNotFoundError` when `events.jsonl` does not exist, which is the state right after setup.
+- Done when it reports `NEW` with n=0, with a test.
+- ~0.5 hour
 
 ### 2026-12-30 — Use the scorer for the end-of-run summary
 
