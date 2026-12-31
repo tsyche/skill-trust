@@ -6,9 +6,21 @@ Compact index of completed roadmap work followed by the original entries. Active
 
 ## Shipped index
 
+- [x] 2026-12-30 — Use the scorer for the end-of-run summary
 - [x] 2026-12-30 — Make the wizard presets reachable
 
 ## Archived entries
+
+### 2026-12-30 — Use the scorer for the end-of-run summary
+
+The `SKILL.md` dashboard example also showed scores the scorer cannot produce; it was corrected in the same change. [test_skill_docs.py](../../tests/test_skill_docs.py) checks both.
+
+Original entry:
+
+- [integration.md](../../skill/references/integration.md#2-end-of-run-trust-summary) tells the model to compute the scores itself. [SKILL.md](../../skill/SKILL.md#scorer-cli) says the model never does that arithmetic.
+- The summary's statuses also omit `UNREACHABLE`, and its `READY` rule does not use the Wilson lower bound.
+- Done when the summary template runs [scorer.py](../../src/skill_trust/scorer.py) and reports its output.
+- ~1 hour
 
 ### 2026-12-30 — Make the wizard presets reachable
 

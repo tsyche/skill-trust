@@ -84,8 +84,8 @@ Show a summary table of all skills that have trust-manifest.json files:
 ```
 Skill                    | Rolling (n) | All-time (n) | Threshold | Status
 -------------------------|-------------|--------------|-----------|-------
-pr-comments-resolve      | 91% (20)    | 85% (47)     | 90%       | READY
-qa-verify                | 78% (15)    | 78% (15)     | 85%       | NOT YET
+pr-comments-resolve      | 84% (20)    | 89% (47)     | 75%       | READY
+qa-verify                | 70% (20)    | 73% (28)     | 75%       | NOT YET
 ```
 
 Steps:

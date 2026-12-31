@@ -75,15 +75,21 @@ Off-base → rejected. The auto-provided "Other" option (or no selection) → ca
 ## 2. End-of-run trust summary
 
 ```
-After all prompts are complete, read `~/.claude/skills/{this-skill}/trust-manifest.json` and compute the trust summary. Display:
+After all prompts are complete and the outcome is logged, run the scorer. Never compute a score yourself:
 
-Trust: {rolling_score}% (last {window}) | {alltime_score}% (all-time, n={total})
-Threshold: {threshold}% — {READY|NOT YET|NEW (insufficient data)}
+  python3 "${SKILL_TRUST_SCORER:-$HOME/Repos/skill-trust/src/skill_trust/scorer.py}" ~/.claude/skills/{this-skill}/trust-manifest.json ~/.claude/skill-trust/events.jsonl
+
+Show its output verbatim, then this run's counts:
+
 This run: {accepted} accepted, {modified} modified, {rejected} rejected, {cancelled} skipped
 
-"READY" if rolling score >= threshold AND n >= rolling_window.
-"NOT YET" if rolling score < threshold.
-"NEW" if total events < rolling_window (insufficient data to judge).
+If the scorer is missing or fails, say so and show only the counts.
+
+The scorer sets the status:
+- READY: the rolling Wilson lower bound meets the threshold, with at least `rolling_window` scored events.
+- NOT YET: enough events, but the rolling lower bound is below the threshold.
+- NEW: fewer scored events than `rolling_window`.
+- UNREACHABLE: even a perfect window can't meet the threshold. Suggest `/skill-trust configure {this-skill}`.
 
 Then check export prompt conditions (see "Export prompting" section in SKILL.md).
 ```
