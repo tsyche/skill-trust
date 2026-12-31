@@ -72,9 +72,9 @@ Outcomes: `opened` (run start, unscored), `accepted`, `modified`, `rejected`,
 
 ## Layout
 
-- `src/skill_trust/scorer.py`: the scorer and CLI
+- `src/skill_trust/scorer.py`: the scorer and CLI. After changing it, run `cp src/skill_trust/scorer.py skill/scripts/scorer.py`; a test fails if the two differ
 - `tests/`: pytest suite
-- `skill/`: the skill definition ([`SKILL.md`](skill/SKILL.md), the [integration guide](skill/references/integration.md), and `scripts/trust-log.py`, the helper skills call to log events)
+- `skill/`: the skill definition ([`SKILL.md`](skill/SKILL.md), the [integration guide](skill/references/integration.md), `scripts/trust-log.py`, the helper skills call to log events, and `scripts/scorer.py`, a copy of the scorer so that an installed skill can score without this repo)
 - `scripts/check_install.py`: compares the installed skill with `skill/`, allowing only a local `## Model preflight` section
 - `examples/`: synthetic manifest and events (not real usage data)
 

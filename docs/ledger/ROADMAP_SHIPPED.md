@@ -6,12 +6,23 @@ Compact index of completed roadmap work followed by the original entries. Active
 
 ## Shipped index
 
+- [x] 2026-12-31 — Make the scorer work outside this checkout
 - [x] 2026-12-31 — Check the installed skill against the repo
 - [x] 2026-12-31 — Handle a missing event log
 - [x] 2026-12-30 — Use the scorer for the end-of-run summary
 - [x] 2026-12-30 — Make the wizard presets reachable
 
 ## Archived entries
+
+### 2026-12-31 — Make the scorer work outside this checkout
+
+The skill now ships a copy of the scorer in `skill/scripts/` and uses it by default; `SKILL_TRUST_SCORER` still overrides it. The original stays in `src/` because the `skill-trust` command and older installs use that path. [test_installed_scorer.py](../../tests/test_installed_scorer.py) runs the documented commands from an install without this repo and checks that the two files are identical.
+
+Original entry:
+
+- The skill looks for the scorer at `~/Repos/skill-trust` unless `SKILL_TRUST_SCORER` is set, so other installs cannot score.
+- Done when an installed skill can find the scorer on a machine without that path.
+- ~2 hours
 
 ### 2026-12-31 — Check the installed skill against the repo
 

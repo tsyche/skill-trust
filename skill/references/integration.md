@@ -77,7 +77,7 @@ Off-base → rejected. The auto-provided "Other" option (or no selection) → ca
 ```
 After all prompts are complete and the outcome is logged, run the scorer. Never compute a score yourself:
 
-  python3 "${SKILL_TRUST_SCORER:-$HOME/Repos/skill-trust/src/skill_trust/scorer.py}" ~/.claude/skills/{this-skill}/trust-manifest.json ~/.claude/skill-trust/events.jsonl
+  python3 "${SKILL_TRUST_SCORER:-$HOME/.claude/skills/skill-trust/scripts/scorer.py}" ~/.claude/skills/{this-skill}/trust-manifest.json ~/.claude/skill-trust/events.jsonl
 
 Show its output verbatim, then this run's counts:
 

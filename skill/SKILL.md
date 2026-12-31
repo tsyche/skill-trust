@@ -55,7 +55,7 @@ Steps:
 All scoring is done by the tested scorer, never by the model doing arithmetic on the log:
 
 ```bash
-python3 "${SKILL_TRUST_SCORER:-$HOME/Repos/skill-trust/src/skill_trust/scorer.py}" MANIFEST ~/.claude/skill-trust/events.jsonl
+python3 "${SKILL_TRUST_SCORER:-$HOME/.claude/skills/skill-trust/scripts/scorer.py}" MANIFEST ~/.claude/skill-trust/events.jsonl
 ```
 
 Prints status (`READY` / `NOT YET` / `NEW` / `UNREACHABLE`), Wilson lower bound (all-time and rolling), abandonment rate, and per-version scores. Override the location with `SKILL_TRUST_SCORER`.
