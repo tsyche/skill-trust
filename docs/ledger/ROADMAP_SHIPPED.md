@@ -6,11 +6,22 @@ Compact index of completed roadmap work followed by the original entries. Active
 
 ## Shipped index
 
+- [x] 2026-12-31 — Check the installed skill against the repo
 - [x] 2026-12-31 — Handle a missing event log
 - [x] 2026-12-30 — Use the scorer for the end-of-run summary
 - [x] 2026-12-30 — Make the wizard presets reachable
 
 ## Archived entries
+
+### 2026-12-31 — Check the installed skill against the repo
+
+Run `python3 scripts/check_install.py`. It is read-only and exits 0 for a match, 1 for differences and 2 when the skill is not installed. It ignores hidden files. [test_check_install.py](../../tests/test_check_install.py) covers it.
+
+Original entry:
+
+- The installed copy and `skill/` drifted apart and were reconciled by hand on 2026-12-29.
+- Done when one command reports differences and allows the local-only model preflight section.
+- ~1-2 hours
 
 ### 2026-12-31 — Handle a missing event log
 

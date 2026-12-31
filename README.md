@@ -75,6 +75,7 @@ Outcomes: `opened` (run start, unscored), `accepted`, `modified`, `rejected`,
 - `src/skill_trust/scorer.py`: the scorer and CLI
 - `tests/`: pytest suite
 - `skill/`: the skill definition ([`SKILL.md`](skill/SKILL.md), the [integration guide](skill/references/integration.md), and `scripts/trust-log.py`, the helper skills call to log events)
+- `scripts/check_install.py`: compares the installed skill with `skill/`, allowing only a local `## Model preflight` section
 - `examples/`: synthetic manifest and events (not real usage data)
 
 The default root is Claude Code's (`~/.claude`); set `SKILL_TRUST_HOME` on
